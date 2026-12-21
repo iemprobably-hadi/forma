@@ -1,5 +1,10 @@
 {
   "framework": null,
   "buildCommand": null,
-  "outputDirectory": "web"
+  "outputDirectory": "web",
+  "functions": {
+    "api/convert.js": {
+      "maxDuration": 60
+    }
+  }
 }

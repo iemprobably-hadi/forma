@@ -8,3 +8,7 @@ python-pptx>=1,<2
 imageio-ffmpeg>=0.6,<1
 waitress>=3,<4
 defusedxml>=0.7,<1
+
+PyJWT[crypto]>=2.10,<3
+azure-storage-blob>=12.22,<13
+azure-identity>=1.19,<2

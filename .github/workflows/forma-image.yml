@@ -14,11 +14,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Test desktop and private cloud modes
+      - name: Test desktop and owner modes
         run: |
           docker build -t forma:azure-v1 .
           docker run --rm forma:azure-v1 python verify.py --full
           docker run --rm -v "$PWD/tests:/app/tests:ro" forma:azure-v1 python tests/cloud.py
+      - name: Browser checks for all 29 tools
+        run: |
+          npm install --no-save playwright pdf-lib jszip
+          npx playwright install --with-deps chromium
+          mkdir samples
+          chmod 777 samples
+          docker run --rm -v "$PWD/tests:/suite:ro" -v "$PWD/samples:/samples" forma:azure-v1 python /suite/api-fixtures.py
+          docker run -d --name forma-test -p 127.0.0.1:8765:8765 -v "$PWD/tests:/suite:ro" -v "$PWD/web/index.html:/suite/index.html:ro" forma:azure-v1 python /suite/api-harness.py
+          trap 'docker logs forma-test; docker rm -f forma-test' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8765/ >/dev/null
+          node tests/public.mjs
+          URL=http://127.0.0.1:8765/ node tests/web-office.mjs
       - name: Export tested container
         run: |
           docker save forma:azure-v1 | gzip -1 > forma.tar.gz

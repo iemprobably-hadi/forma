@@ -16,7 +16,7 @@ footer{gap:24px;padding:36px 0;color:var(--muted);font-size:14px}footer a:first-
 <main class="wrap">
 <section id="start">
 <div class="hero" id="drop"><div class="pitch"><div class="micro"><i></i> File conversion studio</div><h1>One place for<br><em>every file.</em></h1>
-<p>Convert and organize files in your browser.<br>Tools marked Desktop need the free local kit.</p>
+<p>Choose a file to get started.<br>Cloud tools accept up to 4 MB per job.</p>
 <div class="row"><button class="primary" id="pick"><svg viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M4 15v5h16v-5"/></svg> Choose files</button><small>or drop them here</small></div></div>
 <div id="art" aria-hidden="true"><div class="halo"></div><div class="orbit"></div><div class="papers">
 <div class="sheet green"><b>XLS</b><div class="cells"></div></div>
@@ -28,7 +28,7 @@ footer{gap:24px;padding:36px 0;color:var(--muted);font-size:14px}footer a:first-
 <div class="filters" id="cats"></div><div class="grid" id="list"></div></section>
 <section id="work" hidden><button class="back">← All tools</button><div id="scene"><div id="decor"></div><h1 id="heading"></h1><span id="engine"></span></div>
 <div id="desk"><section class="box"><button id="add">+ Add files</button><div id="queue"></div><div id="previews"></div></section>
-<section class="box settings"><label>Tool<select id="tool"></select></label><p hidden id="desktopHelp">Extract the kit and open Start Forma.cmd on Windows with Python 3.12 installed. See README.md for Mac, Linux and extra tools. Your files stay on your device.</p><form id="options"></form><div class="row"><button class="primary" id="go">Convert</button><button id="cancel" hidden>Cancel</button></div>
+<section class="box settings"><label>Tool<select id="tool"></select></label><p hidden id="desktopHelp">This tool sends files to Azure in Germany for processing. Up to 4 MB per job, 5 jobs per hour per connection. Avoid sensitive files.</p><form id="options"></form><div class="row"><button class="primary" id="go">Convert</button><button id="cancel" hidden>Cancel</button></div>
 <p id="info" role="status"></p><progress id="meter" hidden></progress><div id="results"></div><button id="saveFlow">Save settings</button></section></div></section>
 <section id="story" hidden><button class="back">← Back</button><div id="content"></div></section>
 </main><footer class="wrap"><a href="#home">Forma · by Hadi</a><a href="#tools">Tools</a><a href="#privacy">Privacy</a><a href="#about">About</a></footer>
@@ -87,7 +87,7 @@ function render(){
  if(category!=='All'&&category!==t.group||!([t.name,t.input,t.group,descriptions[t.key]].join(' ').toLowerCase().includes($('#find').value.trim().toLowerCase())))continue
  const b=el('button',list),i=groups.indexOf(t.group);b.className='tile';b.style.cssText='--tone:'+palette[i][0]+';--shade:'+palette[i][1]
  b.innerHTML='<span class="sym"><svg viewBox="0 0 24 24"><path d="'+({merge:'M3 3h11v14H3ZM8 17v4h13V7h-7M6 10h5m-2.5-2.5v5',split:'M9 3H3v18h6M15 3h6v18h-6M12 3v3m0 3v5m0 3v4',compress:'M3 3l6 6M3 9h6V3m12 18-6-6m6 0h-6v6M3 21l6-6H3m6 0v6M21 3l-6 6h6m-6 0V3'}[t.key]||paths[i])+'"/></svg></span><i>↗</i>'
- el('strong',b,t.name);el('small',b,(t.service&&t.key!=='frompdf'?'Desktop · ':'')+descriptions[t.key]);b.onclick=()=>choose(t.key)
+ el('strong',b,t.name);el('small',b,(t.service&&t.key!=='frompdf'?'Cloud · ':'')+descriptions[t.key]);b.onclick=()=>choose(t.key)
  }
  if(!list.children.length)el('p',list,'No matches. Try another format or category.')
 }
@@ -113,16 +113,11 @@ const opts=()=>Object.fromEntries(new FormData($('#options')))
 function service(t,o,f){if(t.key==='frompdf'&&['pptx','docx'].includes(o.output))return false;return t.service||t.key==='data'&&(o.data==='xlsx'||ext(f)==='xlsx')||['img','photo'].includes(t.key)&&(['heic','heif','tiff','tif','avif'].includes(ext(f))||['avif','bmp','tiff','heic'].includes(o.format))}
 function label(){
  const remote=(files.length?files:[{name:''}]).some(f=>service(mode,opts(),f))
- $('#engine').textContent=remote?'Requires Forma’s local service · Run the desktop launcher':'In your browser · Files stay on this device'
- $('#go').textContent=remote?'Download Forma desktop kit':mode.name
- $('#engine').textContent=remote?'Desktop only · Python required':$('#engine').textContent
- $('#go').dataset.desktop=remote?'yes':'no'
- const desktop=mode.service&&mode.key!=='frompdf'
+ $('#engine').textContent=remote?'Cloud · 4 MB limit':'In your browser · Files stay on this device'
+ $('#go').textContent=remote?'Convert in cloud':mode.name
  $('#desktopHelp').hidden=!remote
- $('#options').hidden=$('#saveFlow').hidden=$('#add').hidden=desktop
  $('#options').querySelector('[name=layout]')?.closest('label')?.toggleAttribute('hidden',opts().output!=='docx')
- if(desktop&&!files.length)$('#queue').textContent='This tool runs in the desktop edition. No files needed here.'
- $('#info').hidden=remote
+
 }
 function revoke(arr){arr.splice(0).forEach(u=>URL.revokeObjectURL(u))}
 function clearResults(){revoke(urls);$('#results').replaceChildren();$('#info').textContent='';$('#meter').hidden=true}
@@ -136,9 +131,9 @@ function route(){
  $('#start').hidden=$('#tools').hidden=!!t||story;$('#story').hidden=!story;$('#work').hidden=!t;mode=t
  if(t){
  $('#heading').textContent=t.name;$('#tool').value=key;controls(t);queue()
- const msg={frompdf:'Word saves page images or editable text. PowerPoint uses one image per slide. Excel requires the desktop edition.',sign:'A placed image is a visual signature only.',redact:'Only matching text is removed. Review the exported pages for missed text and images.',pages:'Use numbers and ranges such as 3,1-2. Duplicate numbers repeat pages.',compress:'Compression depends on the original file.',doc:'Complex formatting may change during conversion.',ocr:'English OCR replaces page content with searchable scans.',fix:'Recovery depends on which objects can still be read.'}
+ const msg={frompdf:'Word saves page images or editable text. PowerPoint uses one image per slide. Excel uses cloud table extraction.',sign:'A placed image is a visual signature only.',redact:'Only matching text is removed. Review the exported pages for missed text and images.',pages:'Use numbers and ranges such as 3,1-2. Duplicate numbers repeat pages.',compress:'Compression depends on the original file.',doc:'Complex formatting may change during conversion.',ocr:'English OCR replaces page content with searchable scans.',fix:'Recovery depends on which objects can still be read.'}
  $('#info').textContent=msg[key]||descriptions[key];effect(t.fx)
- }else if(story){const c=$('#content');c.innerHTML=key==='privacy'?'<h1>Where files go.</h1><p>Browser tools process files in this tab. PDF libraries load from a CDN when needed. Advanced tools send files to the Forma service running on your computer. History keeps tool names and saved settings only. Clear it from History.</p>':'<h1>Forma</h1><p>Built by Hadi. I wanted a shorter route from the file I have to the file I need. Choose a tool, check the output and take it with you.</p>';effect(key)}
+ }else if(story){const c=$('#content');c.innerHTML=key==='privacy'?'<h1>Where files go.</h1><p>Browser tools process files in this tab. PDF libraries load from a CDN when needed. Cloud tools send files via Vercel to Azure in Germany when you press Convert. The worker uses temporary storage and removes job files after processing. Conversion limits use an hourly hash of your network address. Browser tools never upload your files. The shared allowance is 30 cloud jobs per UTC day and 500 per month. Failed conversions can count. History keeps tool names and saved settings only. Clear it from History.</p>':'<h1>Forma</h1><p>Built by Hadi. I wanted a shorter route from the file I have to the file I need. Choose a tool, check the output and take it with you.</p>';effect(key)}
  if(key==='tools')$('#tools').scrollIntoView();else scrollTo(0,0)
 }
 for(const t of Object.values(types))$('#tool').add(new Option(t.name,t.key))
@@ -265,10 +260,10 @@ function exportData(rows,fmt){
  return [h,...rows.map(r=>h.map(k=>Object.hasOwn(r,k)?r[k]:''))].map(r=>r.map(quote).join(fmt==='tsv'?'\t':',')).join('\r\n')
 }
 async function backend(k,arr,o,out,signal){
- if(!/^https?:$/.test(location.protocol)||!['127.0.0.1','localhost'].includes(location.hostname))throw Error('This tool needs the local service. Open Forma with the included launcher, then choose the files again.')
+ if(arr.reduce((n,f)=>n+f.size,0)>4000000)throw Error('Cloud uploads must be 4 MB or less.')
  const form=new FormData();form.set('settings',JSON.stringify(o));arr.forEach(f=>form.append('file',f))
- const r=await fetch('/convert/'+k,{method:'POST',body:form,headers:{'X-Forma':'local'},signal})
- if(!r.ok)throw Error((await r.json().catch(()=>null))?.error||'Start the Forma service and retry.')
+ const r=await fetch('/api/convert?tool='+k,{method:'POST',body:form,headers:{'X-Forma':'web'},signal})
+ if(!r.ok)throw Error((await r.json().catch(()=>null))?.error||'Cloud service unavailable. Try again shortly.')
  out(decodeURIComponent(r.headers.get('X-File')||'output'),await r.blob())
 }
 async function zipOf(entries,signal){
@@ -289,7 +284,7 @@ async function convert(t,arr,o,out,sig){
  const page=await doc.getPage(i),lines=(await page.getTextContent()).items.map(t=>(t.str||'')+(t.hasEOL?'\n':' ')).join('').trim()
  chunks.push(lines);progress(i,doc.numPages)
  }}finally{await doc.destroy()}
- if(!chunks.some(Boolean))throw Error('No selectable text. Use desktop OCR for scanned pages.')
+ if(!chunks.some(Boolean))throw Error('No selectable text. Use cloud OCR for scanned pages.')
  const plain=chunks.join('\n\n')
  const result=o.text==='html'?'<!doctype html><meta charset="utf-8"><title>Forma text</title><pre style="white-space:pre-wrap">'+plain.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</pre>':o.text==='md'?chunks.map((t,i)=>'## Page '+(i+1)+'\n\n'+t).join('\n\n'):plain
  out(base(f)+'.'+o.text,new Blob([result],{type:o.text==='html'?'text/html':'text/plain'}));return
@@ -336,7 +331,6 @@ async function convert(t,arr,o,out,sig){
 }
 $('#cancel').onclick=()=>controller?.abort()
 $('#go').onclick=async()=>{
- if($('#go').dataset.desktop==='yes'){const a=document.createElement('a');a.href='/Forma.zip';a.download='Forma.zip';a.click();return}
  if(busy||!$('#options').reportValidity())return
  clearResults()
  if(!files.length){$('#info').textContent='Add files to start.';return}
