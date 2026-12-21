@@ -27,7 +27,7 @@ In Forma I can merge the notes, pick out the pages I need, then turn them into s
 
 The first version paired a browser interface with a local conversion service. The awkward part was moving between tasks. If I picked a PDF and then changed tools, asking for the file again interrupted the whole workflow. I changed the tool switcher to keep compatible files and drop incompatible ones. A PDF can follow me from **Organize** to **Extract**, while a video stays out of the PDF queue.
 
-[First implementation](../../commit/18038e3) · [File selection fix](../../commit/41aa280)
+[First implementation](https://github.com/iemprobably-hadi/forma/commit/18038e3) · [File selection fix](https://github.com/iemprobably-hadi/forma/commit/41aa280)
 
 ### 2. What should a converted page look like?
 
@@ -69,6 +69,12 @@ The gateway reserves an attempt in Azure Blob Storage before starting a worker. 
 The first automated browser run stopped before it opened Forma. Docker tried to create a mount point inside a read-only tests directory. I gave the web files their own mount. Then Flask rejected a route because the test client had already sent its first request. I moved route registration ahead of the checks.
 
 The [integration suite](tests/public.mjs) exercises all 29 tools with generated files. The [test harness](tests/api-harness.py) substitutes a local meter and test identity for Azure. That lets me test file processing without consuming the public quota. A live upload through Vercel is still needed to verify the deployed connection.
+
+### Test results · 21 December 2026
+
+- **[All 29 tools passed in Chromium](https://github.com/iemprobably-hadi/forma/actions/runs/50800227950)** against the container test environment. This run also checked desktop conversions, authentication, quota thresholds and six Office and text export modes.
+- **[The versioned container](https://github.com/iemprobably-hadi/forma/releases/tag/cloud-50800227950)** came from that successful run. The pipeline skips publication when a required test fails.
+- **Live service check.** The public site served the browser edition. A sample compression request through Vercel returned HTTP 404. The test environment uses a substitute identity and storage meter, so the live connection still needs a successful conversion and a verified download.
 
 ## Where processing happens
 
