@@ -1,4 +1,5 @@
 """Forma desktop service. Local use with trusted documents only."""
+import hmac
 import csv, io, json, os, shutil, subprocess, tempfile, threading, webbrowser, sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -15,7 +16,34 @@ import imageio_ffmpeg
 
 pillow_heif.register_heif_opener()
 app = Flask(__name__, static_folder=None)
-app.config.update(MAX_CONTENT_LENGTH=180*1024**2, TRUSTED_HOSTS=['127.0.0.1','localhost'])
+# Azure is an owner-only instance. Never accept anonymous conversion jobs.
+cloud = os.getenv('FORMA_CLOUD') == '1'
+password = os.environ.pop('FORMA_PASSWORD', '') if cloud else ''
+hostname = os.getenv('FORMA_HOST', '').strip().lower()
+if cloud and (len(password) < 32 or not hostname.endswith('.azurecontainerapps.io')):
+    raise RuntimeError('Set FORMA_HOST and a strong FORMA_PASSWORD before startup')
+limit = (20 if cloud else 180) * 1024**2
+app.config.update(MAX_CONTENT_LENGTH=limit, TRUSTED_HOSTS=[hostname] if cloud else ['127.0.0.1','localhost'])
+
+@app.before_request
+def authorize():
+    if not cloud:
+        return
+    if request.host.lower() != hostname:
+        abort(400)
+    credentials = request.authorization
+    if not (credentials and credentials.type == 'basic' and credentials.username == 'hadi'
+            and hmac.compare_digest((credentials.password or '').encode(), password.encode())):
+        return 'Sign in to Forma', 401, {'WWW-Authenticate':'Basic realm="Forma"'}
+    if request.method == 'POST' and request.origin != 'https://' + hostname:
+        abort(403)
+
+@app.after_request
+def private_response(response):
+    if cloud:
+        response.headers.update({'Cache-Control':'no-store','X-Frame-Options':'DENY',
+            'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'})
+    return response
 ROOT = Path(__file__).resolve().parent.parent
 lock = threading.Lock()
 Image.MAX_IMAGE_PIXELS=40000000
@@ -191,11 +219,14 @@ def pdfwork(k,src,dest,o):
             raise ValueError('The original is already smaller. Keep it or try lower quality.')
 
 @app.get('/')
-def home(): return send_file(ROOT/'index.html')
+def home():
+    if not cloud:
+        return send_file(ROOT/'index.html')
+    return (ROOT/'index.html').read_text(encoding='utf-8').replace('data-azure="off"', 'data-azure="on"', 1)
 
 @app.post('/convert/<k>')
 def convert(k):
-    if request.headers.get('X-Forma')!='local' or request.headers.get('Origin') not in (None,request.host_url.rstrip('/')):
+    if request.headers.get('X-Forma')!='local' or (not cloud and request.headers.get('Origin') not in (None,request.host_url.rstrip('/'))):
         abort(403)
     with lock,tempfile.TemporaryDirectory() as td:
         work=Path(td)
@@ -252,4 +283,4 @@ if __name__=='__main__':
     from waitress import serve
     print('Forma running at http://127.0.0.1:8765',flush=True)
     if '--open' in sys.argv:threading.Timer(1,webbrowser.open,args=['http://127.0.0.1:8765']).start()
-    serve(app,host='0.0.0.0' if '--container' in sys.argv else '127.0.0.1',port=8765,max_request_body_size=180*1024**2)
+    serve(app,host='0.0.0.0' if '--container' in sys.argv else '127.0.0.1',port=8765,max_request_body_size=limit)
