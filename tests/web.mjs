@@ -48,7 +48,9 @@ for(const [k,o] of Object.entries({pages:{pages:'2,1',angle:'90'},split:{},merge
  assert.equal(result.subarray(0,4).toString('hex'),k==='raster'?'89504e47':'25504446')
 }
 for(const key of ['redact','ocr','fix','protect','unlock','audio','video','doc','topdf','compress']){
- await go(key);await p.waitForSelector('#go[data-desktop=yes]');assert(!await p.isVisible('#add'));assert(await p.isVisible('#desktopHelp'))
+ await go(key);await p.waitForSelector('#desktopHelp:visible')
+ assert.equal(await p.locator('#go').textContent(),'Convert in cloud')
+ assert.match(await p.locator('#desktopHelp').textContent(),/Azure/)
 }
 await go('data')
 await p.locator('#files').setInputFiles(str)
