@@ -1,0 +1,28 @@
+name: Build Forma container
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/forma-image.yml']
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test
+        run: |
+          docker build -t ghcr.io/iemprobably-hadi/forma:azure-v1 .
+          docker run --rm ghcr.io/iemprobably-hadi/forma:azure-v1 python verify.py --full
+          docker run --rm -v "$PWD/tests:/app/tests:ro" ghcr.io/iemprobably-hadi/forma:azure-v1 python tests/cloud.py
+      - name: Publish
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push ghcr.io/iemprobably-hadi/forma:azure-v1
