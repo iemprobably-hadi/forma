@@ -13,6 +13,15 @@ class Store:
 
 db=Store()
 g.counter=lambda:db
+@app.get('/')
+def index(): return send_file('/web/index.html')
+@app.post('/api/convert')
+def bridge():
+    assert request.headers['X-Forma']=='web'
+    return g.convert(request.args['tool'])
+@app.before_request
+def client():
+    request.environ['HTTP_X_FORMA_CLIENT']=os.urandom(32).hex()
 with app.test_client() as c:
     assert c.post('/convert/doc').status_code==403
     assert c.post('/convert/unknown').status_code==404
@@ -26,14 +35,5 @@ with app.test_client() as c:
     print('Authorization and quota limits passed',flush=True)
 g.blocked_until=0
 db.data=None
-@app.get('/')
-def index(): return send_file('/suite/index.html')
-@app.post('/api/convert')
-def bridge():
-    assert request.headers['X-Forma']=='web'
-    return g.convert(request.args['tool'])
 g.authenticate=lambda:True
-@app.before_request
-def client():
-    request.environ['HTTP_X_FORMA_CLIENT']=os.urandom(32).hex()
 app.run(host='0.0.0.0',port=8765,debug=False)
