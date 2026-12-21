@@ -6,7 +6,7 @@ footer{gap:24px;padding:36px 0;color:var(--muted);font-size:14px}footer a:first-
 @media(max-width:950px){.grid{grid-template-columns:repeat(3,1fr)}nav{margin-left:14px;gap:18px}.pitch .row{gap:11px}#desk{grid-template-columns:1fr 1fr}.hero small{display:none}}
 @media(max-width:750px){.wrap{width:91%}header .row{height:66px;gap:7px}.logo{font-size:25px;margin-right:auto}.logo svg{width:32px}nav,.subtle span{display:none}.hero{display:flex;flex-direction:column;justify-content:center;text-align:center;margin:28px 0 20px}.micro,.pitch .row{justify-content:center}.pitch h1{font-size:clamp(46px,12vw,72px);margin:17px 0}.hero p{margin:14px 0 20px}.hero small{display:none}#art{width:100%;font-size:min(1.78vw,9px);height:35em;margin:4px 0 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:16px 12px}.tile strong{font-size:16px;margin-top:14px}.tile>i{right:12px}.search{padding:0 9px}.search input{width:96px;font-size:13px}#desk{grid-template-columns:1fr}.box,#scene,#content{padding:22px 17px}#scene h1{max-width:73%}#engine{font-size:12px}#scene{min-height:150px}footer{gap:13px;font-size:12px}.filters button{padding:9px 14px}}
 @media(max-width:365px){#tools>.row{flex-wrap:wrap}.search,.search input{width:100%}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}.filters button{flex:none}.swap svg:not(.logo svg){width:.86em;height:.86em;stroke-width:2.3}.tile{min-height:162px;display:flex;flex-direction:column;align-items:flex-start;gap:0}.tile .sym{flex:none}.tile small{text-align:left}.tile i{font-family:Arial}.settings input[type=file]{font-size:13px}#scene h1{max-width:76%}#scene{min-height:200px}#previews small{display:block}#desk{padding-bottom:24px}@media(max-width:750px){#scene h1{font-size:clamp(26px,7vw,38px);max-width:68%;overflow-wrap:anywhere}#scene{min-height:145px}.tile{min-height:155px}#engine{max-width:59%}}</style></head>
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}.filters button{flex:none}.swap svg:not(.logo svg){width:.86em;height:.86em;stroke-width:2.3}.tile{min-height:162px;display:flex;flex-direction:column;align-items:flex-start;gap:0}.tile .sym{flex:none}.tile small{text-align:left}.tile i{font-family:Arial}.settings input[type=file]{font-size:13px}#scene h1{max-width:76%}#scene{min-height:200px}#previews small{display:block}#desk{padding-bottom:24px}@media(max-width:750px){#scene h1{font-size:clamp(26px,7vw,38px);max-width:68%;overflow-wrap:anywhere}#scene{min-height:145px}.tile{min-height:155px}#engine{max-width:59%}}</style><style>#work [hidden]{display:none!important}#desktopHelp{line-height:1.5;color:var(--muted)}#queue{overflow-wrap:anywhere}</style></head>
 <body>
 <header><div class="wrap row">
 <a class="logo" href="#home" aria-label="Forma home"><svg width="38" height="38" viewBox="0 0 40 40"><defs><linearGradient id="ice" x2="1" y2=".8"><stop stop-color="#68ecff"/><stop offset=".55" stop-color="#2560ff"/><stop offset="1" stop-color="#0921ba"/></linearGradient></defs><path fill="url(#ice)" d="M3 14 11 3h28L31 14zM3 17h28L23 28H14L3 39Z"/><path fill="#1026d3" d="M3 17h11v11L3 39Z"/></svg>Forma</a>
@@ -16,7 +16,7 @@ footer{gap:24px;padding:36px 0;color:var(--muted);font-size:14px}footer a:first-
 <main class="wrap">
 <section id="start">
 <div class="hero" id="drop"><div class="pitch"><div class="micro"><i></i> File conversion studio</div><h1>One place for<br><em>every file.</em></h1>
-<p>Convert, compress and organize your files.<br>Pick a file to see what you can do with it.</p>
+<p>Convert and organize files in your browser.<br>Tools marked Desktop need the free local kit.</p>
 <div class="row"><button class="primary" id="pick"><svg viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M4 15v5h16v-5"/></svg> Choose files</button><small>or drop them here</small></div></div>
 <div id="art" aria-hidden="true"><div class="halo"></div><div class="orbit"></div><div class="papers">
 <div class="sheet green"><b>XLS</b><div class="cells"></div></div>
@@ -28,7 +28,7 @@ footer{gap:24px;padding:36px 0;color:var(--muted);font-size:14px}footer a:first-
 <div class="filters" id="cats"></div><div class="grid" id="list"></div></section>
 <section id="work" hidden><button class="back">← All tools</button><div id="scene"><div id="decor"></div><h1 id="heading"></h1><span id="engine"></span></div>
 <div id="desk"><section class="box"><button id="add">+ Add files</button><div id="queue"></div><div id="previews"></div></section>
-<section class="box settings"><label>Tool<select id="tool"></select></label><form id="options"></form><div class="row"><button class="primary" id="go">Convert</button><button id="cancel" hidden>Cancel</button></div>
+<section class="box settings"><label>Tool<select id="tool"></select></label><p hidden id="desktopHelp">Extract the kit and open Start Forma.cmd on Windows with Python 3.12 installed. See README.md for Mac, Linux and extra tools. Your files stay on your device.</p><form id="options"></form><div class="row"><button class="primary" id="go">Convert</button><button id="cancel" hidden>Cancel</button></div>
 <p id="info" role="status"></p><progress id="meter" hidden></progress><div id="results"></div><button id="saveFlow">Save settings</button></section></div></section>
 <section id="story" hidden><button class="back">← Back</button><div id="content"></div></section>
 </main><footer class="wrap"><a href="#home">Forma · by Hadi</a><a href="#tools">Tools</a><a href="#privacy">Privacy</a><a href="#about">About</a></footer>
@@ -54,7 +54,7 @@ def('raster','PDF to images',0,pdf,'raster scale')
 def('topdf','Office to PDF',2,docs,'',true,'silk')
 def('frompdf','PDF to Office',2,pdf,'output layout',true,'silk')
 def('doc','Convert document',2,'txt md rtf odt doc docx html htm','doc',true,'silk')
-def('text','PDF to text',0,pdf,'text',true)
+def('text','PDF to text',0,pdf,'text',false)
 def('data','Convert data',3,data,'data')
 def('ocr','OCR searchable PDF',0,pdf,'',true)
 def('fix','Repair PDF',0,pdf,'',true)
@@ -106,7 +106,7 @@ function controls(t){
  if(t.key==='rotate'&&k==='angle')a.value='90'
  if(k!=='password'&&k!=='signature'&&saved[t.key]?.[k]!=null)a.value=saved[t.key][k]
  }
- opt.oninput=label
+ opt.oninput=()=>{clearResults();label()}
  opt.onsubmit=e=>{e.preventDefault();$('#go').click()}
 }
 const opts=()=>Object.fromEntries(new FormData($('#options')))
@@ -117,6 +117,12 @@ function label(){
  $('#go').textContent=remote?'Download Forma desktop kit':mode.name
  $('#engine').textContent=remote?'Desktop only · Python required':$('#engine').textContent
  $('#go').dataset.desktop=remote?'yes':'no'
+ const desktop=mode.service&&mode.key!=='frompdf'
+ $('#desktopHelp').hidden=!remote
+ $('#options').hidden=$('#saveFlow').hidden=$('#add').hidden=desktop
+ $('#options').querySelector('[name=layout]')?.closest('label')?.toggleAttribute('hidden',opts().output!=='docx')
+ if(desktop&&!files.length)$('#queue').textContent='This tool runs in the desktop edition. No files needed here.'
+ $('#info').hidden=remote
 }
 function revoke(arr){arr.splice(0).forEach(u=>URL.revokeObjectURL(u))}
 function clearResults(){revoke(urls);$('#results').replaceChildren();$('#info').textContent='';$('#meter').hidden=true}
@@ -272,6 +278,18 @@ async function convert(t,arr,o,out,sig){
  const k=t.key,f=arr[0]
  if(t.input!=='*'&&arr.some(a=>!t.input.split(' ').includes(ext(a))))throw Error('Accepted formats — '+t.input.toUpperCase())
  if(k==='merge'&&arr.length<2)throw Error('Add at least two PDFs.')
+ if(k==='text'){
+ const doc=await loadPDF(f),chunks=[]
+ try{for(let i=1;i<=doc.numPages;i++){
+ sig.throwIfAborted()
+ const page=await doc.getPage(i),lines=(await page.getTextContent()).items.map(t=>(t.str||'')+(t.hasEOL?'\n':' ')).join('').trim()
+ chunks.push(lines);progress(i,doc.numPages)
+ }}finally{await doc.destroy()}
+ if(!chunks.some(Boolean))throw Error('No selectable text. Use desktop OCR for scanned pages.')
+ const plain=chunks.join('\n\n')
+ const result=o.text==='html'?'<!doctype html><meta charset="utf-8"><title>Forma text</title><pre style="white-space:pre-wrap">'+plain.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</pre>':o.text==='md'?chunks.map((t,i)=>'## Page '+(i+1)+'\n\n'+t).join('\n\n'):plain
+ out(base(f)+'.'+o.text,new Blob([result],{type:o.text==='html'?'text/html':'text/plain'}));return
+ }
  if(k==='frompdf'&&o.output!=='xlsx'){
  const deckMode=o.output==='pptx',libObj=await lib(deckMode?'deck':'word')
  const doc=await loadPDF(f),deck=deckMode?new libObj():null,sections=[]

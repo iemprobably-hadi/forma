@@ -51,3 +51,7 @@ Run `python verify.py` in the activated environment. It exercises generated docu
 This source uses third-party libraries and command-line tools with their own terms, including PyMuPDF (AGPL or commercial) and the installed FFmpeg codecs. Review those licenses before redistributing or hosting a service.
 
 For extra browser UI checks run `node tests/interface.mjs` with the server running. See [CHECKLIST.md](CHECKLIST.md) for tested workflows.
+
+## Hosted edition tests
+
+Run `python -m http.server 8155 -d web`. In another terminal install `npm install --no-save playwright pdf-lib jszip` and `npx playwright install chromium`. Run `node tests/web.mjs` and `node tests/web-office.mjs`. The latter writes test files to the current directory. The [sample deck](https://forma-hadi.vercel.app/forma-slides-check.pptx) came from the browser converter. Both slides are images. Native Google Slides import is a separate manual check.
