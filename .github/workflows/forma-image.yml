@@ -5,24 +5,26 @@ on:
     branches: [main]
     paths: ['.github/workflows/forma-image.yml']
 permissions:
-  contents: read
-  packages: write
+  contents: write
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build and test
+      - name: Test desktop and private cloud modes
         run: |
-          docker build --label org.opencontainers.image.source=https://github.com/iemprobably-hadi/forma -t ghcr.io/iemprobably-hadi/forma-converter-aca:azure-v1 .
-          docker run --rm ghcr.io/iemprobably-hadi/forma-converter-aca:azure-v1 python verify.py --full
-          docker run --rm -v "$PWD/tests:/app/tests:ro" ghcr.io/iemprobably-hadi/forma-converter-aca:azure-v1 python tests/cloud.py
-      - name: Publish
+          docker build -t forma:azure-v1 .
+          docker run --rm forma:azure-v1 python verify.py --full
+          docker run --rm -v "$PWD/tests:/app/tests:ro" forma:azure-v1 python tests/cloud.py
+      - name: Export tested container
+        run: |
+          docker save forma:azure-v1 | gzip -1 > forma.tar.gz
+          sha256sum forma.tar.gz > forma.sha256
+      - name: Publish versioned image archive
         env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker push ghcr.io/iemprobably-hadi/forma-converter-aca:azure-v1
+          gh release create "cloud-$GITHUB_RUN_ID" --target "$GITHUB_SHA" --prerelease --title 'Forma private cloud build' --notes 'Linux x86-64 container for Azure Container Apps. No credentials included.' forma.tar.gz forma.sha256
