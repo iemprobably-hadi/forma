@@ -10,7 +10,7 @@ I built Forma around a familiar problem. My lecture notes are spread across seve
 
 In Forma I can merge the notes, pick out the pages I need, then turn them into slides. Those steps run in the browser. For jobs that need a native application, I built a separate Python service and a gateway for hosted conversions.
 
-> **Availability** · Browser tools can run without an account. The hosted conversion path is still being integrated. Use the desktop kit for native operations until the public service passes a complete conversion check. The tool list below describes the project across editions.
+> **Using Forma online** · No Forma account, service password or desktop installation is required. Check the processing label before you convert. Browser jobs stay in the tab. Cloud jobs send files through Vercel to Azure in Germany. Choose the optional desktop kit for sensitive files or larger jobs. Opening a protected PDF still requires its document password.
 
 ## What you can do
 
@@ -62,7 +62,7 @@ Reordering two pages and transcoding a video have very different costs. Browser 
 | 32 seconds | Worker timeout per conversion |
 | One active job | Per gateway process |
 
-The gateway reserves an attempt in Azure Blob Storage before starting a worker. A failed job can count. If the meter cannot be read or updated, the job stops. These are application limits, and actual Azure charges still depend on resource use. Production enforcement requires a configured gateway and storage identity.
+The gateway reserves an attempt in Azure Blob Storage before starting a worker. A failed job can count. If the meter cannot be read or updated, the job stops. These are application limits, and actual Azure charges still depend on resource use. A live test reached the hourly limit and returned HTTP 429. The daily and monthly thresholds are tested with an isolated counter so those tests leave the public allowance available.
 
 ### 5. Finding failures before release
 
@@ -74,21 +74,28 @@ The [integration suite](tests/public.mjs) exercises all 29 tools with generated 
 
 - **[All 29 tools passed in Chromium](https://github.com/iemprobably-hadi/forma/actions/runs/50800227950)** against the container test environment. This run also checked desktop conversions, authentication, quota thresholds and six Office and text export modes.
 - **[The versioned container](https://github.com/iemprobably-hadi/forma/releases/tag/cloud-50800227950)** came from that successful run. The pipeline skips publication when a required test fails.
-- **Live service check.** The public site served the browser edition. A sample compression request through Vercel returned HTTP 404. The test environment uses a substitute identity and storage meter, so the live connection still needs a successful conversion and a verified download.
+- **Production rollout.** A readiness check returned success while the first real upload returned HTTP 404. The website was still serving the desktop-era interface and Azure only had the owner instance. I [deployed a separate gateway](deploy/gateway.sh), registered the storage provider for the quota meter and verified that the API rejected an unsigned request. Then I sent a synthetic PDF through Vercel and reopened the compressed result before publishing the updated interface.
+- **Limits seen in testing.** A larger OCR request returned HTTP 502. A smaller sample produced a searchable PDF. If a scan fails, split it into smaller page ranges and check the text before sharing.
 
 ## Where processing happens
 
-| Task | Browser | Desktop kit |
+| Task | Browser | Cloud or optional desktop kit |
 |---|---|---|
 | PDFs | Merge, split, reorder, extract, remove, rotate, crop, number, watermark, annotate and place a signature | Also compress, repair, redact exact text, set or remove a password and run English OCR |
 | Documents | PDF to Word, PowerPoint, TXT, HTML or Markdown | Also Office to PDF, PDF tables to Excel and document conversion |
 | Images | Common image formats, images to PDF and PDF to images | Also HEIC, TIFF and extra codecs |
 | Data and archives | CSV, TSV, JSON, NDJSON, XML and ZIP | Also Excel workbooks |
-| Audio and video | Native processing required | FFmpeg conversion |
+| Audio and video | Choose a cloud conversion | FFmpeg conversion |
 
 **Choosing an export** — Word can keep the page appearance as an image or extract editable text. PowerPoint uses one image per page. Scanned pages need OCR for editable text. A signature image is visual only. Check redactions before sharing a file.
 
-## Desktop setup
+## Operating the cloud service
+
+- The [deployment script](deploy/gateway.sh) targets my existing Azure environment. It checks the student spending limit, verifies the published image digest, and scopes the quota identity to the meter container. It stops if the API already exists.
+- To pause cloud conversions in an emergency, stop the **forma-api** app in Azure Container Apps. Browser conversions remain available. Restart the app to resume service and verify a small upload.
+- The [private owner instance](deploy/azure.sh) is separate. Its password is never required by the public site.
+
+## Optional desktop setup
 
 On Windows, extract the kit, install Python 3.12 with pip and open `Start Forma.cmd`. For Office input, OCR and media support, install LibreOffice, Tesseract with English data and FFmpeg.
 
