@@ -69,4 +69,11 @@ with tempfile.TemporaryDirectory() as td:
     sample=Path(td)/'movie.mp4'
     subprocess.run([shutil.which('ffmpeg') or imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-f','lavfi','-i','color=size=128x80:duration=0.3',str(sample)],check=True)
     for fmt in ['mov','webm','gif','mp4']:assert len(convert('video',sample.read_bytes(),'mp4',video=fmt))>100
-print('Service fixtures passed')
+missing = [name for name in ('soffice','tesseract') if not shutil.which(name)]
+if missing:
+    print('Skipped dependency checks for ' + ', '.join(missing))
+    if '--full' in sys.argv:
+        sys.exit('Install missing tools and rerun verify.py --full')
+    print('Available service checks passed')
+else:
+    print('Service fixtures passed')

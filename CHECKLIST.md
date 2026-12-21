@@ -1,46 +1,33 @@
-# Forma verification • 21 December 2026
+# Testing Forma
 
-Generated fixtures and Chromium. A pass covers a representative workflow, not all possible inputs or codecs.
+Use Python 3.12 or later for the local service and Node.js 22 or later for browser tests. From the project root, run `npm install --no-save playwright pdf-lib jszip` and `npx playwright install chromium`.
 
-| Tool | Test environment | Result |
+## Browser edition
+
+Serve `web/` on port 8155. In a second terminal run the following commands.
+
+```sh
+node tests/web.mjs
+node tests/web-office.mjs
+```
+
+The first suite checks layout, file imports, downloads, tool switching and desktop-only actions. The second generates a two-page PDF, opens the exported Office archives and checks the page images, slide count and editable text.
+
+## Desktop edition
+
+Install the Python requirements and run `python verify.py --full`. This requires LibreOffice and Tesseract on PATH. For a partial run, omit `--full`. The script reports missing dependencies.
+
+Start the service on port 8765 and run the following commands.
+
+```sh
+node tests/browser.mjs
+node tests/interface.mjs
+```
+
+These cover downloads, file ordering, history, batch processing and cancellation. The fixtures represent a selection of inputs. They cannot cover every file or codec.
+
+## Layout reference
+
+| Source PDF | Word page image | PowerPoint slide |
 |---|---|---|
-| Merge PDF | Browser | Pass |
-| Split PDF | Browser | Pass |
-| Compress PDF | Local service | Pass |
-| Convert image | Browser | Pass |
-| Organize PDF | Browser | Pass |
-| Extract pages | Browser | Pass |
-| Remove pages | Browser | Pass |
-| Rotate PDF | Browser | Pass |
-| Images to PDF | Browser | Pass |
-| PDF to images | Browser | Pass |
-| Office to PDF | Local service | Pass |
-| PDF to Office | Local service | Pass |
-| Convert document | Local service | Pass |
-| PDF to text | Local service | Pass |
-| Convert data | Browser | Pass |
-| OCR searchable PDF | Local service | Pass |
-| Repair PDF | Local service | Pass |
-| Crop PDF | Browser | Pass |
-| Page numbers | Browser | Pass |
-| Watermark PDF | Browser | Pass |
-| Add text to PDF | Browser | Pass |
-| Place signature | Browser | Pass |
-| Redact exact text | Local service | Pass |
-| Protect PDF | Local service | Pass |
-| Open with password | Local service | Pass |
-| Convert audio | Local service | Pass |
-| Convert video | Local service | Pass |
-| Create ZIP | Browser | Pass |
-| Extract ZIP | Browser | Pass |
-
-## Output checks
-
-* PDF passed. Opened generated PDFs with PyMuPDF including LibreOffice conversions. Checked wrong password rejection, correct unlock and OCR.
-* Word passed. Text mode lost the table layout. Added a facsimile option. Verified the title, table and artwork after rendering in LibreOffice. Editable mode keeps flowing text only.
-* PowerPoint passed. Reopened with python-pptx and LibreOffice. Checked the slide count, aspect ratio and rendered page. One image per slide. Actual Google Slides import remains unverified.
-* UI passed search, filtering, queue, history, batch, cancellation, theme and reduced motion tests.
-
-| Source | Word facsimile | PPTX |
-|---|---|---|
-| ![Original](proofs/original.webp) | ![Word](proofs/facsimile.webp) | ![Slides](proofs/pptx.webp) |
+| ![Source](proofs/original.webp) | ![Word](proofs/facsimile.webp) | ![Slide](proofs/pptx.webp) |

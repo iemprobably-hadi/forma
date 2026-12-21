@@ -50,6 +50,13 @@ for(const [k,o] of Object.entries({pages:{pages:'2,1',angle:'90'},split:{},merge
 for(const key of ['redact','ocr','fix','protect','unlock','audio','video','doc','topdf','compress']){
  await go(key);await p.waitForSelector('#go[data-desktop=yes]');assert(!await p.isVisible('#add'));assert(await p.isVisible('#desktopHelp'))
 }
+await go('data')
+await p.locator('#files').setInputFiles(str)
+await go('merge')
+assert.equal(await p.locator('#queue .row').count(),0)
+await p.locator('#files').setInputFiles(f)
+await go('rotate')
+assert.equal(await p.locator('#queue .row').count(),1)
 const zipped=await job('zip',[pic,str])
 assert.equal((await job('unzip',file('art.zip',zipped),{},1)).length,png.length)
 await p.emulateMedia({reducedMotion:'reduce'});await go('home');await p.mouse.move(895,344);assert.equal(await p.locator('.lens').evaluate(e=>getComputedStyle(e).opacity),'0')

@@ -129,6 +129,10 @@ function clearResults(){revoke(urls);$('#results').replaceChildren();$('#info').
 function route(){
  const key=location.hash.slice(1),t=Object.hasOwn(types,key)?types[key]:undefined,story=['about','privacy'].includes(key)
  controller?.abort();view++;clearResults();stopEffect()
+ if(mode && mode!==t){
+  revoke(thumbs)
+  files=t?files.filter(file=>t.input==='*'||t.input.split(' ').includes(ext(file))):[]
+ }
  $('#start').hidden=$('#tools').hidden=!!t||story;$('#story').hidden=!story;$('#work').hidden=!t;mode=t
  if(t){
  $('#heading').textContent=t.name;$('#tool').value=key;controls(t);queue()
@@ -353,7 +357,7 @@ $('#go').onclick=async()=>{
  for(const [n,b] of outputs)link(b,n,n)
  recent=[t.key,...recent.filter(x=>x!==t.key)].slice(0,12);persist()
  scramble(info,'Ready · '+outputs.size+(outputs.size===1?' file':' files'));if(t.fx==='shatter')shatter()
- }catch(e){info.textContent=sig.aborted?'Cancelled.':e.message}
+ }catch(e){if(controller?.signal===sig&&mode===t)info.textContent=sig.aborted?'Cancelled.':e.message}
  finally{busy=false;$('#meter').hidden=true;$('#cancel').hidden=true;$('#go').disabled=$('#tool').disabled=$('#add').disabled=false}
 }
 
