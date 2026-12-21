@@ -1,31 +1,76 @@
-# Forma — a practical file-processing workspace
+# Forma
 
-**A personal software project by Muhammad Hadi.**
+**A 29-tool file studio by [Muhammad Hadi](https://github.com/iemprobably-hadi)**
 
-[Open Forma](https://forma-hadi.vercel.app/) · [Download the desktop kit](https://forma-hadi.vercel.app/Forma.zip) · [My portfolio](https://hadi-jelly-portfolio.vercel.app/)
+[Open Forma](https://forma-hadi.vercel.app/) · [My portfolio](https://hadi-jelly-portfolio.vercel.app/) · [Test guide](CHECKLIST.md) · [Desktop kit](https://forma-hadi.vercel.app/Forma.zip)
 
-I built Forma for the small jobs that usually send me looking for a file converter. I can combine lecture notes, turn a PDF into slides or clean up a spreadsheet without uploading the file to a conversion server.
+## About Forma
 
-## Project overview
+I built Forma around a familiar problem. My lecture notes are spread across several PDFs, a diagram is buried on one page, and I need a slide deck by the end of the day. Getting there can mean opening three websites and handing each one a copy of the same document.
 
-Forma brings everyday document, image, data and media operations into a single workspace. My goal is to reduce the friction of switching between separate conversion websites while retaining local processing wherever practical.
+In Forma I can merge the notes, pick out the pages I need, then turn them into slides. Those steps run in the browser. For jobs that need a native application, I built a separate Python service and a gateway for hosted conversions.
 
-The architecture separates lightweight browser operations from native conversion engines. The browser edition is hosted on Vercel; the Python/Flask service can run locally or in a container. An Azure Container Apps backend has also been provisioned as part of the transition toward optional online processing for advanced tools.
+> **Availability** · Browser tools can run without an account. The hosted conversion path is still being integrated. Use the desktop kit for native operations until the public service passes a complete conversion check. The tool list below describes the project across editions.
 
-## Engineering challenges and decisions
+## What you can do
 
-| Challenge | Approach and current state |
+- **Prepare a submission.** Combine PDFs in the right order, remove duplicate pages, rotate scans and add page numbers.
+- **Reuse a lecture.** Turn pages into slides or Word page images, extract editable text, or export a diagram as a PNG.
+- **Work with scans.** Run English OCR to make a scan searchable. Review names and numbers against the original before relying on the text.
+- **Clean up data.** Convert a spreadsheet or delimited file into records. Check that a value like `001` keeps its leading zeroes.
+- **Prepare media.** Convert a recording to another audio format or make a GIF from a short clip.
+- **Package the result.** Create a ZIP or extract individual files from an archive.
+
+## How I built it
+
+### 1. Getting the first workflow right
+
+The first version paired a browser interface with a local conversion service. The awkward part was moving between tasks. If I picked a PDF and then changed tools, asking for the file again interrupted the whole workflow. I changed the tool switcher to keep compatible files and drop incompatible ones. A PDF can follow me from **Organize** to **Extract**, while a video stays out of the PDF queue.
+
+[First implementation](../../commit/18038e3) · [File selection fix](../../commit/41aa280)
+
+### 2. What should a converted page look like?
+
+A page with a diagram, two columns and a caption can look perfect in Word if I render it as an image. That makes the paragraph impossible to edit. Extracting the text gives me editable words, but the original layout can change. I kept both choices in Forma.
+
+| Original PDF | Word with page images | PowerPoint |
+|---|---|---|
+| ![Original PDF page](proofs/original.webp) | ![Word page preserving the layout](proofs/facsimile.webp) | ![Slide showing the same page](proofs/pptx.webp) |
+
+- **Word** offers page images or editable text. Scans without a text layer need OCR first.
+- **PowerPoint** uses one image per slide. Individual shapes and labels are part of that image.
+- **Excel** depends on table detection. Check the headers and row boundaries before using the exported data.
+
+The [Office test](tests/web-office.mjs) builds a two-page PDF and opens the resulting archives. It checks slide count, embedded images and editable text. A download can succeed even when a page is missing.
+
+### 3. Taking installation out of the workflow
+
+I needed LibreOffice for Office documents, Tesseract for OCR and FFmpeg for media. Installing all three just to convert one file is a lot to ask. I packaged the engines in a [Docker image](Dockerfile) so I could test a consistent environment and use the same build for deployment.
+
+The [first Azure setup](deploy/azure.sh) protects a private, single-owner instance with a password. Public access presented a different problem. Visitors should be able to request a conversion without knowing anything about my Azure account. The [Vercel function](api/convert.js) forwards eligible jobs with a service identity. The [gateway](backend/gateway.py) checks the project, team and environment before admitting work.
+
+### 4. Putting a budget around expensive work
+
+Reordering two pages and transcoding a video have very different costs. Browser operations stay outside the cloud allowance. The gateway implements the following limits for hosted work.
+
+| Control | Scope in the code |
 |---|---|
-| Privacy of uploaded documents | Prefer browser-local processing for supported operations; cloud processing is a separate trust boundary. |
-| Native dependencies | LibreOffice, Tesseract and FFmpeg support operations that cannot reliably be implemented with browser libraries alone. The Docker image packages these dependencies. |
-| Document fidelity | Offer page-image exports for visual fidelity and text extraction for editability; neither is a universal replacement for the original document. |
-| Scanned documents | OCR is required when pages contain images rather than extractable text. |
-| Desktop installation friction | A cloud backend has been provisioned to reduce reliance on the desktop kit. Public integration remains to be verified. |
-| Cloud authentication | The Azure service is password-protected; the intended public architecture keeps credentials on the server rather than exposing them to visitors. |
-| Resource abuse and operating costs | Persistent quotas, concurrency limits, upload restrictions and an emergency processing switch are planned release safeguards, not verified active controls. |
-| Deployment versus functionality | A successful Vercel deployment does not establish that every conversion works end to end. Each tool needs representative input and output validation. |
+| 5 attempts | Per connection per UTC hour |
+| 30 attempts | Shared across the service per UTC day |
+| 500 attempts | Shared across the service per UTC month |
+| 4 MB result | Per conversion, with a 4.1 MB multipart request ceiling |
+| 32 seconds | Worker timeout per conversion |
+| One active job | Per gateway process |
 
-## What runs where
+The gateway reserves an attempt in Azure Blob Storage before starting a worker. A failed job can count. If the meter cannot be read or updated, the job stops. These are application limits, and actual Azure charges still depend on resource use. Production enforcement requires a configured gateway and storage identity.
+
+### 5. Finding failures before release
+
+The first automated browser run stopped before it opened Forma. Docker tried to create a mount point inside a read-only tests directory. I gave the web files their own mount. Then Flask rejected a route because the test client had already sent its first request. I moved route registration ahead of the checks.
+
+The [integration suite](tests/public.mjs) exercises all 29 tools with generated files. The [test harness](tests/api-harness.py) substitutes a local meter and test identity for Azure. That lets me test file processing without consuming the public quota. A live upload through Vercel is still needed to verify the deployed connection.
+
+## Where processing happens
 
 | Task | Browser | Desktop kit |
 |---|---|---|
@@ -33,15 +78,9 @@ The architecture separates lightweight browser operations from native conversion
 | Documents | PDF to Word, PowerPoint, TXT, HTML or Markdown | Also Office to PDF, PDF tables to Excel and document conversion |
 | Images | Common image formats, images to PDF and PDF to images | Also HEIC, TIFF and extra codecs |
 | Data and archives | CSV, TSV, JSON, NDJSON, XML and ZIP | Also Excel workbooks |
-| Audio and video | Requires the desktop kit | FFmpeg conversion |
+| Audio and video | Native processing required | FFmpeg conversion |
 
 **Choosing an export** — Word can keep the page appearance as an image or extract editable text. PowerPoint uses one image per page. Scanned pages need OCR for editable text. A signature image is visual only. Check redactions before sharing a file.
-
-## Production status and release criteria
-
-The Vercel production deployment is ready at the hosting level. The full 29-tool online workflow, anonymous access to advanced processing and enforcement of cloud usage limits have not yet been independently verified. The desktop kit remains an available route for native conversions.
-
-Before declaring the cloud edition production-ready, validate every tool with representative files, check output integrity, exercise invalid inputs and cancellation, verify credential isolation, and confirm that quotas cannot be bypassed by concurrent requests. Proposed starting limits are five cloud jobs per IP per hour, thirty per day and five hundred globally per month, subject to actual processing costs.
 
 ## Desktop setup
 
@@ -66,6 +105,6 @@ Vercel serves `web/`. Run `python -m http.server 8155 -d web` from a repository 
 
 PyMuPDF is available under the AGPL or a commercial license. FFmpeg licensing depends on the build and codecs.
 
-## Ownership and attribution
+## Project author
 
-Forma is my personal project. Product direction, design decisions and project ownership belong to **Muhammad Hadi** ([iemprobably-hadi](https://github.com/iemprobably-hadi)). Third-party libraries and conversion engines retain their respective licenses and attribution.
+Designed and developed by **[Muhammad Hadi](https://github.com/iemprobably-hadi)**. Third-party components retain their own licenses.
