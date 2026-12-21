@@ -28,7 +28,7 @@ jobs:
           docker run --rm -v "$PWD/tests:/suite:ro" -v "$PWD/samples:/samples" forma:azure-v1 python /suite/api-fixtures.py
           docker run -d --name forma-test -p 127.0.0.1:8765:8765 -v "$PWD/tests:/suite:ro" -v "$PWD/web:/web:ro" forma:azure-v1 python /suite/api-harness.py
           trap 'docker logs forma-test; docker rm -f forma-test' EXIT
-          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8765/ >/dev/null
+          curl --retry 15 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8765/ >/dev/null
           node tests/public.mjs
           URL=http://127.0.0.1:8765/ node tests/web-office.mjs
       - name: Export tested container
