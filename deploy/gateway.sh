@@ -13,6 +13,8 @@ run=50800227950
 domain=$(az containerapp env show -n "$env" -g "$group" --query properties.defaultDomain -o tsv)
 [[ "$domain" == lemonbush-e09c7ad8.germanywestcentral.azurecontainerapps.io ]] || exit 1
 sub=$(az account show --query id -o tsv)
+limit=$(az rest --method get --url "https://management.azure.com/subscriptions/$sub?api-version=2022-12-01" --query subscriptionPolicies.spendingLimit -o tsv)
+[[ "$limit" == On ]] || { echo 'The student spending limit must be on.'; exit 1; }
 reg="formahadi${sub:0:8}"
 meter="formameter${sub:0:8}"
 server=$(az acr show -g "$group" -n "$reg" --query loginServer -o tsv)
@@ -38,6 +40,7 @@ gunzip forma.tar.gz
 image="$server/forma:cloud-$run"
 az acr login -n "$reg" --expose-token --query accessToken -o tsv | ./crane auth login "$server" -u 00000000-0000-0000-0000-000000000000 --password-stdin
 ./crane push forma.tar "$image"
+az provider register -n Microsoft.Storage --wait -o none
 az storage account show -g "$group" -n "$meter" -o none 2>/dev/null || az storage account create -g "$group" -n "$meter" -l "$region" --sku Standard_LRS --kind StorageV2 --allow-blob-public-access false --min-tls-version TLS1_2 -o none
 account=$(az storage account show -g "$group" -n "$meter" --query id -o tsv)
 scope="$account/blobServices/default/containers/forma-meter"
