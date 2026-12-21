@@ -75,6 +75,7 @@ The [integration suite](tests/public.mjs) exercises all 29 tools with generated 
 - **[All 29 tools passed in Chromium](https://github.com/iemprobably-hadi/forma/actions/runs/50800227950)** against the container test environment. This run also checked desktop conversions, authentication, quota thresholds and six Office and text export modes.
 - **[The versioned container](https://github.com/iemprobably-hadi/forma/releases/tag/cloud-50800227950)** came from that successful run. The pipeline skips publication when a required test fails.
 - **Production rollout.** A readiness check returned success while the first real upload returned HTTP 404. The website was still serving the desktop-era interface and Azure only had the owner instance. I [deployed a separate gateway](deploy/gateway.sh), registered the storage provider for the quota meter and verified that the API rejected an unsigned request. Then I sent a synthetic PDF through Vercel and reopened the compressed result before publishing the updated interface.
+- **After deployment.** I ran 19 browser workflows in Chromium using a copy of the production HTML and cached conversion libraries. I also submitted synthetic files through the public Vercel API for all 10 cloud-only tools and the Excel option of PDF to Office. I reopened the Word-to-PDF and password round trips and checked that redaction removed the selected phrase while preserving adjacent text. Both minute and hourly limits returned HTTP 429, and conversions resumed after the respective resets.
 - **Limits seen in testing.** A larger OCR request returned HTTP 502. A smaller sample produced a searchable PDF. If a scan fails, split it into smaller page ranges and check the text before sharing.
 
 ## Where processing happens
@@ -91,6 +92,7 @@ The [integration suite](tests/public.mjs) exercises all 29 tools with generated 
 
 ## Operating the cloud service
 
+- The Vercel function also applies per-instance burst limits of four requests per connection and twelve total per minute.
 - The [deployment script](deploy/gateway.sh) targets my existing Azure environment. It checks the student spending limit, verifies the published image digest, and scopes the quota identity to the meter container. It stops if the API already exists.
 - To pause cloud conversions in an emergency, stop the **forma-api** app in Azure Container Apps. Browser conversions remain available. Restart the app to resume service and verify a small upload.
 - The [private owner instance](deploy/azure.sh) is separate. Its password is never required by the public site.
