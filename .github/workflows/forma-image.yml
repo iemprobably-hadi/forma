@@ -17,12 +17,12 @@ jobs:
           persist-credentials: false
       - name: Build and test
         run: |
-          docker build -t ghcr.io/iemprobably-hadi/forma:azure-v1 .
-          docker run --rm ghcr.io/iemprobably-hadi/forma:azure-v1 python verify.py --full
-          docker run --rm -v "$PWD/tests:/app/tests:ro" ghcr.io/iemprobably-hadi/forma:azure-v1 python tests/cloud.py
+          docker build --label org.opencontainers.image.source=https://github.com/iemprobably-hadi/forma -t ghcr.io/iemprobably-hadi/forma-converter-aca:azure-v1 .
+          docker run --rm ghcr.io/iemprobably-hadi/forma-converter-aca:azure-v1 python verify.py --full
+          docker run --rm -v "$PWD/tests:/app/tests:ro" ghcr.io/iemprobably-hadi/forma-converter-aca:azure-v1 python tests/cloud.py
       - name: Publish
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker push ghcr.io/iemprobably-hadi/forma:azure-v1
+          docker push ghcr.io/iemprobably-hadi/forma-converter-aca:azure-v1
