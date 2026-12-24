@@ -123,3 +123,9 @@ PyMuPDF is available under the AGPL or a commercial license. FFmpeg licensing de
 ## Project author
 
 Designed and developed by **[Muhammad Hadi](https://github.com/iemprobably-hadi)**. Third-party components retain their own licenses.
+
+## License
+
+Copyright (C) 2026 Muhammad Hadi.
+
+Forma's original source code is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Third-party components retain their respective licenses. The source code for Forma is available in this repository.
